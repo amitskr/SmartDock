@@ -5,13 +5,14 @@ A lightweight macOS menu bar app that ensures Dock autohide activates only when 
 ## Features
 
 - **Smart Dock Autohide**: Automatically enables Dock autohide when a normal window is open on your current Space, and disables it when your desktop is clear.
-- **Only When Window Overlaps Dock** (`⌘O` toggle): When enabled, the Dock stays visible even with windows open, and only autohides when a visible window overlaps the Dock area (supports bottom, left, and right Dock positions).
+- **Only When Window Overlaps Dock** (`⌘O` toggle): When enabled, the Dock stays visible even with windows open, and only autohides when a visible window overlaps or sits flush against the Dock area (supports bottom, left, and right Dock positions).
+- **Expand Maximized Windows Over Dock** (`⌘F` toggle): Automatically expands full-height/maximized windows that stopped at the old Dock boundary so no blank Dock strip remains when autohide activates (uses macOS Accessibility permission).
 - **Zero-Flicker Switching**: Uses macOS's native `CoreDockSetAutoHideEnabled` API instead of `killall Dock`, so the Dock slides smoothly without restarting.
-- **No Special Permissions Required**: Detects visible layer-0 windows via `CGWindowListCopyWindowInfo` without needing Accessibility or Screen Recording permissions.
 - **Menu Bar Controls**:
   - Live status indicator (`Dock Clear — Dock Visible`, `Dock Overlapped — Dock Autohide On`, etc.)
   - **Enable Smart Autohide** (`⌘E`)
   - **Only When Window Overlaps Dock** (`⌘O`)
+  - **Expand Maximized Windows Over Dock** (`⌘F`)
   - **Launch at Login** (`SMAppService.mainApp`)
   - **Quit SmartDock** (`⌘Q`)
 

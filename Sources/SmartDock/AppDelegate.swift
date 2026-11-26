@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusMenuItem: NSMenuItem!
     private var enabledMenuItem: NSMenuItem!
     private var overlapOnlyMenuItem: NSMenuItem!
+    private var autoExpandMenuItem: NSMenuItem!
+    private var accessibilityMenuItem: NSMenuItem!
     private var launchAtLoginMenuItem: NSMenuItem!
 
     static func main() {
@@ -24,6 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let controller = DockAutohideController.shared
         controller.onStateChange = { [weak self] in
             self?.refreshMenuState()
+        }
+        if controller.autoExpandMaximizedWindows && !controller.isAccessibilityGranted {
+            controller.requestAccessibilityPermission()
         }
         controller.start()
     }
@@ -60,6 +65,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         overlapOnlyMenuItem.target = self
         menu.addItem(overlapOnlyMenuItem)
 
+        autoExpandMenuItem = NSMenuItem(
+            title: "Expand Maximized Windows Over Dock",
+            action: #selector(toggleAutoExpand),
+            keyEquivalent: "f"
+        )
+        autoExpandMenuItem.target = self
+        menu.addItem(autoExpandMenuItem)
+
+        accessibilityMenuItem = NSMenuItem(
+            title: "Grant Accessibility Permission…",
+            action: #selector(requestAccessibility),
+            keyEquivalent: ""
+        )
+        accessibilityMenuItem.target = self
+        menu.addItem(accessibilityMenuItem)
+
         menu.addItem(NSMenuItem.separator())
 
         launchAtLoginMenuItem = NSMenuItem(
@@ -85,6 +106,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         enabledMenuItem.state = controller.isEnabled ? .on : .off
         overlapOnlyMenuItem.state = controller.onlyWhenOverlappingDock ? .on : .off
         overlapOnlyMenuItem.isEnabled = controller.isEnabled
+        autoExpandMenuItem.state = controller.autoExpandMaximizedWindows ? .on : .off
+        autoExpandMenuItem.isEnabled = controller.isEnabled
+
+        let hasAX = controller.isAccessibilityGranted
+        accessibilityMenuItem.isHidden = hasAX || !controller.autoExpandMaximizedWindows
 
         if !controller.isEnabled {
             statusMenuItem.title = "Paused (Dock Autohide: \(controller.currentAutoHide ? "On" : "Off"))"
@@ -125,6 +151,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleOverlapOnly() {
         let controller = DockAutohideController.shared
         controller.setOnlyWhenOverlappingDock(!controller.onlyWhenOverlappingDock)
+    }
+
+    @objc private func toggleAutoExpand() {
+        let controller = DockAutohideController.shared
+        controller.setAutoExpandMaximizedWindows(!controller.autoExpandMaximizedWindows)
+    }
+
+    @objc private func requestAccessibility() {
+        DockAutohideController.shared.requestAccessibilityPermission()
     }
 
     @objc private func toggleLaunchAtLogin() {
