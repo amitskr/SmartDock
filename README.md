@@ -31,7 +31,7 @@ A lightweight macOS menu bar app that ensures Dock autohide activates only when 
 Requires Xcode / Swift toolchain (Swift 6+):
 
 ```zsh
-git clone <your-repo-url>
+git clone https://github.com/amitskr/SmartDock.git
 cd SmartDock
 ./build_app.sh
 open dist/SmartDock.app
